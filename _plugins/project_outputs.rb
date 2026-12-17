@@ -3,18 +3,23 @@ require 'bibtex'
 # Links publications to research projects (사사 관리) and exposes them for rendering.
 #
 # Sources
-#   - International papers : jekyll-scholar bibliography; add `projects = {key1, key2}`.
+#   - International papers : jekyll-scholar bibliography; add `projects = {key1:60, key2:40}`.
 #                            @article -> 국제저널, @inproceedings -> 국제학회.
-#   - Domestic / patents   : _data/domestic_pubs.yml; add `projects: [key1, key2]`.
+#   - Domestic / patents   : _data/domestic_pubs.yml; add `projects: ["key1:60", "key2:40"]`
+#                            (or `- {key: key1, share: 60}`).
+#   `:NN` is the 사사 기여율 (%) of that project; optional, `%` suffix allowed (key1:60%).
+#   A plain `key` (no share) is still accepted.
 #   - Projects             : _research/*.md front matter `key`, `grant_no`, `ack_ko`, `ack_en`.
 #
 # Exposed data
 #   - site.data['project_outputs'][key] : [{id, label, count, years: [{year, items}]}]
+#                                         (each item carries `share` = this project's %)
 #                                         (non-empty categories only, years descending)
 #   - site.data['outputs_ledger']       : every output with year >= ACK_FROM_YEAR, for /outputs/
 #
 # Outputs from ACK_FROM_YEAR onward without `projects` (or with an unknown key) are
-# reported as build warnings so missing acknowledgements are caught early.
+# reported as build warnings so missing acknowledgements are caught early, as are
+# 2026+ outputs whose shares are missing or do not sum to 100%.
 module Jekyll
   class ProjectOutputsGenerator < Generator
     safe true
@@ -41,10 +46,17 @@ module Jekyll
 
       items = bib_items + domestic_items
       items.each do |it|
-        it['projects'] = it['project_keys'].map { |k| projects[k] || { 'key' => k, 'title' => k, 'url' => nil } }
+        it['projects'] = it['project_keys'].map do |k|
+          (projects[k] || { 'key' => k, 'title' => k, 'url' => nil }).merge('share' => it['shares'][k])
+        end
         next if it['year'] < ACK_FROM_YEAR
+        name = "(#{it['year']}) #{it['label']}: #{plain(it['title'])[0, 60]}"
         if it['project_keys'].empty?
-          Jekyll.logger.warn 'ProjectOutputs:', "사사 과제 미기재 (#{it['year']}) #{it['label']}: #{plain(it['title'])[0, 60]}"
+          Jekyll.logger.warn 'ProjectOutputs:', "사사 과제 미기재 #{name}"
+        elsif it['shares'].size < it['project_keys'].size
+          Jekyll.logger.warn 'ProjectOutputs:', "사사 기여율 미기재 #{name}"
+        elsif (total = it['shares'].values.sum).round(2) != 100
+          Jekyll.logger.warn 'ProjectOutputs:', "사사 기여율 합계 #{fmt(total)}% (100% 아님) #{name}"
         end
         (it['project_keys'] - projects.keys).each do |k|
           Jekyll.logger.warn 'ProjectOutputs:', "알 수 없는 project key '#{k}': #{plain(it['title'])[0, 60]}"
@@ -54,6 +66,7 @@ module Jekyll
       outputs = {}
       projects.each_key do |key|
         mine = items.select { |it| it['project_keys'].include?(key) }
+                    .map { |it| it.merge('share' => it['shares'][key]) }
         outputs[key] = CATEGORIES.filter_map do |id, label|
           cat = mine.select { |it| it['category'] == id }
           next if cat.empty?
@@ -89,8 +102,7 @@ module Jekyll
           'award'        => e['award'].to_s,
           'year'         => e['year'].to_s.gsub(/\D/, '').to_i,
           'url'          => bib_url(e),
-          'project_keys' => keys(e['projects'].to_s)
-        }
+        }.merge(parse_projects(e['projects'].to_s))
       end
     rescue => ex
       Jekyll.logger.warn 'ProjectOutputs:', "could not parse #{path}: #{ex.message}"
@@ -106,8 +118,7 @@ module Jekyll
           'url'          => d['url'].to_s,
           'award'        => d['badge'].to_s,
           'abbr'         => '',
-          'project_keys' => keys(d['projects'])
-        }
+        }.merge(parse_projects(d['projects']))
         if type == 'patent'
           granted = d['status'].to_s == 'granted'
           no, date = granted ? [d['reg_no'], d['reg_date']] : [d['app_no'], d['app_date']]
@@ -125,9 +136,34 @@ module Jekyll
       end
     end
 
-    def keys(value)
-      list = value.is_a?(Array) ? value : value.to_s.split(/[,;\s]+/)
-      list.map { |k| k.to_s.strip }.reject(&:empty?)
+    # "a:60, b:40" / ["a:60", "b"] / [{key: a, share: 60}] -> project_keys + shares (%)
+    def parse_projects(value)
+      list = value.is_a?(Array) ? value : value.to_s.gsub(/\s*:\s*/, ':').split(/[,;\s]+/)
+      pairs = list.flat_map do |entry|
+        if entry.is_a?(Hash)
+          entry.key?('key') ? [[entry['key'], entry['share']]] : entry.to_a # {key:, share:} or {key1: 60}
+        else
+          [entry.to_s.gsub(/\s*:\s*/, ':').split(':', 2)]
+        end
+      end
+      keys, shares = [], {}
+      pairs.each do |k, v|
+        k = k.to_s.strip
+        next if k.empty?
+        keys << k
+        v = v.to_s.delete('%').strip
+        next if v.empty?
+        if v.match?(/\A\d+(\.\d+)?\z/)
+          shares[k] = v.include?('.') ? v.to_f : v.to_i
+        else
+          Jekyll.logger.warn 'ProjectOutputs:', "잘못된 사사 기여율 '#{k}:#{v}'"
+        end
+      end
+      { 'project_keys' => keys, 'shares' => shares }
+    end
+
+    def fmt(num)
+      num == num.to_i ? num.to_i.to_s : num.round(2).to_s
     end
 
     def plain(text)

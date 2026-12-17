@@ -4,6 +4,8 @@
 # 특허: status 를 applied(출원) → granted(등록)로 바꾸면 자동으로 분류가 옮겨짐.
 #       app_no/app_date = 출원번호/출원일, reg_no/reg_date = 등록번호/등록일
 # projects: _research/*.md 의 key 목록 (사사 과제). 2026년 이후 항목은 필수.
+#           "key:NN" 으로 사사 기여율(%) 표기, 예: projects: ["physical-ai-sdf:60", "ai-star-fellowship:40"]
+#           (합계 100% 아니거나 기여율 누락 시 2026년 이후 항목은 빌드 경고)
 # badge / badge_class: 수상 라벨 (success=초록, primary=파랑)
 # 목록은 파일 순서대로 표시되므로 최신 항목을 각 구분의 맨 위에 추가.
 

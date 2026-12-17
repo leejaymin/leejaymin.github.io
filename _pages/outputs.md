@@ -51,7 +51,7 @@ noindex: true
 <div class="ledger-tools"><button type="button" class="btn btn-sm z-depth-0" id="ledger-csv">CSV 다운로드</button></div>
 <div style="overflow-x:auto">
 <table class="ledger" id="ledger-table">
-  <thead><tr><th>연도</th><th>구분</th><th>제목</th><th>저자</th><th>발표처</th><th>사사 과제</th></tr></thead>
+  <thead><tr><th>연도</th><th>구분</th><th>제목</th><th>저자</th><th>발표처</th><th>사사 과제 (기여율)</th></tr></thead>
   <tbody>
   {%- for it in ledger %}
   <tr>
@@ -60,7 +60,7 @@ noindex: true
     <td>{% if it.url != "" %}<a href="{{ it.url | relative_url }}">{{ it.title }}</a>{% else %}{{ it.title }}{% endif %}</td>
     <td>{{ it.authors }}</td>
     <td>{{ it.venue }}</td>
-    <td>{%- if it.projects.size == 0 %}<span class="missing">미기재</span>{% else %}{% for pr in it.projects %}{% if pr.url %}<a href="{{ pr.url | relative_url }}">{{ pr.title }}</a>{% else %}<span class="missing">{{ pr.key }}?</span>{% endif %}{% unless forloop.last %}<br>{% endunless %}{% endfor %}{% endif -%}</td>
+    <td>{%- if it.projects.size == 0 %}<span class="missing">미기재</span>{% else %}{% for pr in it.projects %}{% if pr.url %}<a href="{{ pr.url | relative_url }}">{{ pr.title }}</a>{% else %}<span class="missing">{{ pr.key }}?</span>{% endif %} {% if pr.share %}<strong>({{ pr.share }}%)</strong>{% else %}<span class="missing">(기여율?)</span>{% endif %}{% unless forloop.last %}<br>{% endunless %}{% endfor %}{% endif -%}</td>
   </tr>
   {%- endfor %}
   </tbody>
