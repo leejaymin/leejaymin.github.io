@@ -11,6 +11,18 @@
 
 # ---------------- patent ----------------
 - type: "patent"
+  title: "가속기 소프트웨어를 최적화하는 전자 장치 및 이의 동작 방법"
+  status: "applied"
+  country: "KR"
+  app_no: "10-2026-0282696"
+  app_date: "2026-12-31"
+  reg_no: ""
+  reg_date: ""
+  authors: "<strong>이제민</strong>, 오세현"
+  year: 2026
+  projects: ["physical-ai-sdf:33", "ondevice-mcu:33", "ai-star-fellowship:33"]
+
+- type: "patent"
   title: "Deep Learning Compiler with Support for Heterogeneous Computing Platforms and Its Method"
   status: "granted"
   country: "KR"
@@ -178,7 +190,7 @@
 # ---------------- domestic_conf ----------------
 - type: "domestic_conf"
   title: "FusedAttention 커널 구현을 통한 GPU 도메인 특화 언어의 비교 분석"
-  url: ""
+  url: "https://leejaymin.github.io/assets/pdf/dc42.pdf"
   authors: "서지민, 오세현, 김용주, 이제민"
   venue: "정보과학회 KSC, 2026.12.21 ~ 2026.12.23"
   year: 2026

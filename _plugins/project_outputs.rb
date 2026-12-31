@@ -121,7 +121,12 @@ module Jekyll
         }.merge(parse_projects(d['projects']))
         if type == 'patent'
           granted = d['status'].to_s == 'granted'
-          no, date = granted ? [d['reg_no'], d['reg_date']] : [d['app_no'], d['app_date']]
+          pick = ->(a, b) { (v = d[a].to_s.strip).empty? ? d[b].to_s.strip : v }
+          no   = granted ? pick.('reg_no', 'app_no')     : pick.('app_no', 'reg_no')
+          date = granted ? pick.('reg_date', 'app_date') : pick.('app_date', 'reg_date')
+          if !granted && d['app_no'].to_s.strip.empty? && !d['reg_no'].to_s.strip.empty?
+            Jekyll.logger.warn 'ProjectOutputs:', "출원(applied) 특허인데 app_no 가 비고 reg_no 에 값이 있음: #{d['title']}"
+          end
           it['category'] = granted ? 'patent_granted' : 'patent_applied'
           it['label']    = granted ? '특허등록' : '특허출원'
           it['venue']    = "#{d['country'] || 'KR'} #{granted ? '등록' : '출원'} #{no} (#{date})"

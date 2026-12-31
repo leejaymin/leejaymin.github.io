@@ -99,31 +99,15 @@ Department: Computer Science and Engineering</p>
 <h2>ISSUED PATENTS</h2>
 
 <hr>
-<ol>
-<li><p><strong>Method and system for expecting users' mood based on status information and biometric information acquired by using user equipment</strong><br>
-Korea Patent number 10-1749706, Granted 06/15/2017.<br>
-Hyungshin Kim, <strong>Jemin Lee</strong>, Jinyoung Choi</p></li>
+{% include domestic_pubs.html type="patent" status="granted" %}
 
-<li><p><strong>Method for Detecting Indoor Zone with Bluetooth and Ultrasound of Smartphone</strong><br>
-Korea Patent number 10-1742960, Granted 05/29/2017.<br>
-Hyungshin Kim, <strong>Jemin Lee</strong>, Jinse Kwon</p></li>
+{%- assign applied = site.data.domestic_pubs | where: "type", "patent" | where: "status", "applied" %}
+{%- if applied.size > 0 %}
+<h2>PATENT APPLICATIONS</h2>
 
-<li><p><strong>System and Method for Detecting Beacon</strong><br>
-Korea Patent number 10-1741406, Granted 05/24/2017.<br>
-Hyungshin Kim, <strong>Jemin Lee</strong>, Seula Hwang</p></li>
-
-<li><p><strong>Portable terminal and method for controlling a battery charging of the same</strong><br>
-Korea Patent number 10-1650038, Granted 08/16/2016.<br>
-Hyungshin Kim, <strong>Jemin Lee</strong>, Donggeon Han</p></li>
-
-<li><p><strong>Search system and method of executable GUI.</strong><br>
-Korea Patent number 10-1513662, Granted 04/20/2015.<br>
-Hyungshin Kim, <strong>Jemin Lee</strong>, Donggeon Han</p></li>
-
-<li><p><strong>Collaborative Power Model Creation Method and Service Module With the Same.</strong><br>
-Korea Patent number 10-1266971, Granted 02/26/2013. <br>
-Hyungshin Kim, <strong>Jemin Lee</strong></p></li>
-</ol>
+<hr>
+{% include domestic_pubs.html type="patent" status="applied" %}
+{%- endif %}
 
 <h2>HONORS AND AWARDS</h2>
 

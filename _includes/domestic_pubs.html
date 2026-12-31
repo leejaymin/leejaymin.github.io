@@ -9,9 +9,11 @@
 {%- if include.type == "patent" %}
 <li><p><strong>{{ p.title }}</strong><br>
 {%- if p.status == "granted" %}
-Korea Patent number {{ p.reg_no }}, Granted {{ p.reg_date | date: "%m/%d/%Y" }}.<br>
+{%- assign pno = p.reg_no | default: p.app_no -%}{%- assign pdate = p.reg_date | default: p.app_date %}
+Korea Patent number {{ pno }}{% if pdate and pdate != "" %}, Granted {{ pdate | date: "%m/%d/%Y" }}{% endif %}.<br>
 {%- else %}
-Korea Patent Application {{ p.app_no }}, Filed {{ p.app_date | date: "%m/%d/%Y" }}.<br>
+{%- assign pno = p.app_no | default: p.reg_no -%}{%- assign pdate = p.app_date | default: p.reg_date %}
+Korea Patent Application {{ pno }}{% if pdate and pdate != "" %}, Filed {{ pdate | date: "%m/%d/%Y" }}{% endif %}.<br>
 {%- endif %}
 {{ p.authors }}</p></li>
 {%- else %}
